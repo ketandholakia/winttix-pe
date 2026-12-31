@@ -3,8 +3,8 @@
 A bootable WinPE USB or ISO for a technician: boot a broken PC, run **Diagnose**,
 and get the repairs that suit the Windows installed on it.
 
-**Status: not yet proven on real hardware.** The scripts pass mocked tests. The
-build has never been run and the media has never been booted. Work through
+**Status: not yet proven on real hardware.** The scripts pass mocked tests and the
+64-bit ISO builds. The media has never been booted. Work through
 [docs/VM-Checklist.md](docs/VM-Checklist.md) before using it on a customer PC.
 
 ## What works on which Windows
@@ -32,7 +32,18 @@ Install **Windows ADK 10.1.26100.9457** (tick *Deployment Tools*) and its matchi
 **Windows PE add-on**. They are two downloads:
 https://learn.microsoft.com/windows-hardware/get-started/adk-install
 
-Apply the ADK servicing patch listed on that page. Do **not** use ADK
+9457 already includes the servicing fixes, so no extra patch is needed. Or
+install both with winget:
+
+```powershell
+winget install -e --id Microsoft.WindowsADK --version 10.1.26100.9457 --override "/quiet /norestart /ceip off /features OptionId.DeploymentTools"
+```
+
+```powershell
+winget install -e --id Microsoft.WindowsADK.WinPEAddon --version 10.1.26100.9457 --override "/quiet /norestart /ceip off /features OptionId.WindowsPreinstallationEnvironment"
+```
+
+Do **not** use ADK
 10.1.28000.x, which is for Windows 11 26H1. The build stops if the WinPE image is
 not build 26100. It does not check the exact ADK revision.
 
@@ -142,10 +153,11 @@ start with **1. Diagnose**. Diagnose does not repair or change anything.
 
 **Not yet verified**
 
-- The build script has never run; the media has never booted.
+- The media has never booted. Only the 64-bit ISO build has been run; the USB and
+  32-bit builds have not.
 - Whether WinPE can mount ISO files. If it cannot, use extracted folders.
-- Whether `sfc.exe` is in the boot image and works offline, especially on
-  Windows 7. The build warns if it is missing.
+- Whether `sfc.exe` works offline, especially on Windows 7. It is in the 64-bit
+  boot image; the build warns if it is missing.
 - Whether WinPE reports SMART failure prediction.
 - The `/Source:esd:` form for ESD repair sources.
 - How Windows 7's `bcdboot` chooses firmware type without `/f`.
