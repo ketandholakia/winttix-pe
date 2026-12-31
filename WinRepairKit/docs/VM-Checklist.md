@@ -269,4 +269,4 @@ Before booting the kit, note in the guest the date of the BCD and
 
 | Windows | Mode | Tests passed | Tests failed (what happened) | Date |
 |---|---|---|---|---|
-| 11 25H2 Pro (26200.8457) | UEFI, QEMU | 2 (release shown), 4.1 (missing BCD) | none | 2026-12-31 |
+| 11 25H2 Pro (26200.8457) | UEFI, QEMU | 2 (release shown), 4.1 (missing BCD), 4.2 (corrupt BCD) | none | 2026-12-31 |
