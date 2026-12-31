@@ -52,6 +52,18 @@ To start over:
 Restore-VMCheckpoint -VMName rk-test -Name healthy -Confirm:$false
 ```
 
+### QEMU instead of Hyper-V
+
+To check only that the ISO boots (UEFI):
+
+```powershell
+& "$env:ProgramFiles\qemu\qemu-system-x86_64.exe" -machine q35 -cpu max -m 4096 -smp 4 -accel "tcg,thread=multi" -drive "if=pflash,format=raw,readonly=on,file=C:\Program Files\qemu\share\edk2-x86_64-code.fd" -cdrom C:\Temp\RepairKit.iso -boot d
+```
+
+Keep `-cpu max`: with QEMU's default CPU the VM restarted instead of starting
+Windows PE. `-accel whpx` stopped at the firmware logo on the PC used to test.
+Software emulation is slow; allow a few minutes.
+
 ## 1. Which VMs to test
 
 | Windows | Generation | Boot image | Notes |

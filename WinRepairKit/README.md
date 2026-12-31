@@ -4,7 +4,8 @@ A bootable WinPE USB or ISO for a technician: boot a broken PC, run **Diagnose**
 and get the repairs that suit the Windows installed on it.
 
 **Status: not yet proven on real hardware.** The scripts pass mocked tests and the
-64-bit ISO builds. The media has never been booted. Work through
+64-bit ISO builds and boots to the menu in a UEFI virtual machine. No repair has
+been tried on a real Windows installation. Work through
 [docs/VM-Checklist.md](docs/VM-Checklist.md) before using it on a customer PC.
 
 ## What works on which Windows
@@ -153,8 +154,8 @@ start with **1. Diagnose**. Diagnose does not repair or change anything.
 
 **Not yet verified**
 
-- The media has never booted. Only the 64-bit ISO build has been run; the USB and
-  32-bit builds have not.
+- Only the 64-bit ISO has been built and booted (QEMU, UEFI, no disk attached,
+  Secure Boot off). USB, BIOS and 32-bit media have not been tried.
 - Whether WinPE can mount ISO files. If it cannot, use extracted folders.
 - Whether `sfc.exe` works offline, especially on Windows 7. It is in the 64-bit
   boot image; the build warns if it is missing.
