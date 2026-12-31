@@ -61,8 +61,16 @@ To check only that the ISO boots (UEFI):
 ```
 
 Keep `-cpu max`: with QEMU's default CPU the VM restarted instead of starting
-Windows PE. `-accel whpx` stopped at the firmware logo on the PC used to test.
-Software emulation is slow; allow a few minutes.
+Windows PE. `-accel whpx` hung at the firmware logo on the PC used to test.
+Software emulation is slow: a few minutes to the kit menu, and more than an hour
+for the first boot of a new Windows 11 disk.
+
+With a disk attached, put the ISO first with `bootindex`, or the disk may start
+instead:
+
+```powershell
+-drive "file=D:\VMs\test.qcow2,format=qcow2,if=none,id=hd0" -device "ide-hd,drive=hd0,bus=ide.0,bootindex=1" -drive "file=C:\Temp\RepairKit.iso,media=cdrom,if=none,id=cd0" -device "ide-cd,drive=cd0,bus=ide.1,bootindex=0"
+```
 
 ## 1. Which VMs to test
 
@@ -261,4 +269,4 @@ Before booting the kit, note in the guest the date of the BCD and
 
 | Windows | Mode | Tests passed | Tests failed (what happened) | Date |
 |---|---|---|---|---|
-| | | | | |
+| 11 25H2 Pro (26200.8457) | UEFI, QEMU | 2 (release shown), 4.1 (missing BCD) | none | 2026-12-31 |
