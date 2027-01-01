@@ -169,10 +169,22 @@ X:\RepairKit\bootsect.exe /nt52 S: /force
 
 ### 4.5 A repair that fails must not make things worse
 
-Fill the boot partition first (`fsutil file createnew S:\fill.bin <free bytes>`),
-delete `bootmgfw.efi` as in 4.3, then run option 5.
+Delete `bootmgfw.efi` as in 4.3, **then** fill the boot partition (the other way
+round, deleting it frees enough room for the repair to work). Keep a copy of the
+BCD in memory to compare with:
+
+```
+fsutil volume diskfree S:
+fsutil file createnew S:\fill.bin <free bytes>
+xcopy /h /y S:\EFI\Microsoft\Boot\BCD X:\before\
+```
+
+Run option 5, then compare in PowerShell (Windows PE has no `fc` or `certutil`):
+`Get-FileHash S:\EFI\Microsoft\Boot\BCD,X:\before\BCD`.
 
 - [ ] It reports failure. [ ] The BCD is still there and unchanged.
+- [ ] It says the BCD is probably not the cause.
+- [ ] Windows Recovery Environment is not listed as another system.
 - [ ] Delete `S:\fill.bin` afterwards.
 
 ### 4.6 Damaged system file (option 8)
@@ -269,4 +281,4 @@ Before booting the kit, note in the guest the date of the BCD and
 
 | Windows | Mode | Tests passed | Tests failed (what happened) | Date |
 |---|---|---|---|---|
-| 11 25H2 Pro (26200.8457) | UEFI, QEMU | 2 (release shown), 4.1 (missing BCD), 4.2 (corrupt BCD) | none | 2026-12-31 |
+| 11 25H2 Pro (26200.8457) | UEFI, QEMU | 2 (release shown), 4.1 (missing BCD), 4.2 (corrupt BCD), 4.5 (failed repair leaves BCD unchanged) | none. 4.5 showed two misleading warnings, fixed afterwards and not yet rerun in a VM | 2026-12-31 |

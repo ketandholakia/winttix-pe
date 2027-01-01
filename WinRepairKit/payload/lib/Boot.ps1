@@ -161,9 +161,17 @@ function Repair-BootFiles {
         try {
             $ok = Invoke-BcdbootPlan $plan $sys $win.Drive
             if (-not $ok -and (Test-Path -LiteralPath $sys.Bcd)) {
-                Write-Warn 'The boot files could not be written. The boot configuration (BCD) may be damaged.'
+                Write-Warn 'The boot files could not be written.'
+                $question = 'Set the old BCD aside and build a new one?'
+                if ($before.State -in 'OK', 'NoEntry') {
+                    Write-Warn 'The boot configuration (BCD) could be read, so it is probably not the cause.'
+                    Write-Warn 'A full or faulty boot partition is more likely.'
+                    $question = 'Set the old BCD aside and build a new one anyway?'
+                } else {
+                    Write-Warn 'The boot configuration (BCD) may be damaged.'
+                }
                 if ($others.Count -gt 0) { Write-Warn 'A new BCD will NOT list the other systems shown above.' }
-                if (Confirm-Step 'Set the old BCD aside and build a new one?') {
+                if (Confirm-Step $question) {
                     [IO.File]::SetAttributes($sys.Bcd, 'Normal')
                     $aside = '{0}.old_{1:HHmmss}' -f $sys.Bcd, (Get-Date)
                     Move-Item -LiteralPath $sys.Bcd -Destination $aside
@@ -183,7 +191,7 @@ function Repair-BootFiles {
                 }
             }
         }
-        if (-not $ok) { Write-Bad 'Boot files could not be written. Run option 9 on the disk, then try again.'; return }
+        if (-not $ok) { Write-Bad 'Boot files could not be written. Check that the boot partition has free space, check the disk with option 9, then try again.'; return }
 
         if ($mode -eq 'BIOS') {
             if (@($script:WindowsCache | Where-Object { $_.Family -eq 'XP' }).Count -gt 0) {

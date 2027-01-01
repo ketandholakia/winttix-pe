@@ -112,6 +112,23 @@ Context 'reading the BCD' {
         (Get-BcdEntryForDrive $entries 'C:').Id | Should -Be '{22222222-2222-2222-2222-222222222222}'
     }
 
+    It 'does not count the Recovery Environment as another system (<Where>)' -ForEach @(
+        @{ Where = 'C:' }, @{ Where = '\Device\HarddiskVolume4' }
+    ) {
+        $winre = @"
+
+Windows Boot Loader
+-------------------
+identifier              {44444444-4444-4444-4444-444444444444}
+device                  ramdisk=[$Where]\Recovery\WindowsRE\Winre.wim,{55555555-5555-5555-5555-555555555555}
+path                    \windows\system32\winload.efi
+description             Windows Recovery Environment
+osdevice                ramdisk=[$Where]\Recovery\WindowsRE\Winre.wim,{55555555-5555-5555-5555-555555555555}
+"@ -split "`r?`n"
+        $entries = @(ConvertFrom-BcdText (@($script:DualBoot) + $winre))
+        @(Get-BcdOsEntry $entries).Description | Should -Be 'Windows 10', 'Windows 11'
+    }
+
     It 'reports <State>' -ForEach @(
         @{ State = 'OK'; Code = 0; Drive = 'C:' }
         @{ State = 'NoEntry'; Code = 0; Drive = 'F:' }
@@ -210,6 +227,22 @@ Context 'repairing' {
         Repair-BootFiles
         Get-Content -LiteralPath $script:sys.Bcd | Should -Be 'new-bcd'
         Should -Invoke Confirm-Step -ParameterFilter { $Question -match 'Set the old BCD aside' }
+    }
+
+    It 'does not blame a BCD that is <State> when bcdboot fails' -ForEach @(@{ State = 'OK' }, @{ State = 'NoEntry' }) {
+        Mock Get-BcdState { [pscustomobject]@{ State = $State; Entries = @() } }
+        Mock Invoke-Tool { 1 }
+        Repair-BootFiles
+        Should -Invoke Write-Host -Times 0 -ParameterFilter { "$Object" -match 'may be damaged' }
+        Should -Invoke Confirm-Step -ParameterFilter { $Question -match 'Set the old BCD aside.*anyway' }
+    }
+
+    It 'says a damaged BCD may be the cause' {
+        Mock Get-BcdState { [pscustomobject]@{ State = 'Damaged'; Entries = @() } }
+        Mock Invoke-Tool { 1 }
+        Repair-BootFiles
+        Should -Invoke Write-Host -ParameterFilter { "$Object" -match 'may be damaged' }
+        Should -Invoke Confirm-Step -ParameterFilter { $Question -eq 'Set the old BCD aside and build a new one?' }
     }
 
     It 'keeps the BCD when every attempt fails' {

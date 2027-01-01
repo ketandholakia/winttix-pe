@@ -31,9 +31,11 @@ function Get-BcdText([string]$Bcd) {
     } finally { Remove-Item -LiteralPath $temp -Recurse -Force -ErrorAction SilentlyContinue }
 }
 
-# Entries that start an operating system (Windows loaders and NTLDR).
+# Entries that start an operating system (Windows loaders and NTLDR). The
+# Recovery Environment also uses winload, but it is part of a Windows, not
+# another one.
 function Get-BcdOsEntry($Entries) {
-    @($Entries | Where-Object { $_.Path -match '(winload\.(exe|efi)|ntldr)$' })
+    @($Entries | Where-Object { $_.Path -match '(winload\.(exe|efi)|ntldr)$' -and $_.OsDevice -notmatch '^ramdisk=.*\\winre\.wim' })
 }
 
 function Get-BcdEntryForDrive($Entries, [string]$Drive) {
